@@ -1,4 +1,4 @@
-# Harmonia roster. Edit this file to change what The Escort Discovery Experience HUD shows.
+# IVY roster. Edit this file to change what The Escort Discovery Experience HUD shows.
 #
 # - Lines starting with # are notes and are ignored.
 # - Each performer starts with a NAME line and keeps going until the next NAME.
@@ -17,8 +17,8 @@
 # - KEY is the performer's avatar key. It's needed for Request Booking and the live status.
 #   Without it, the profile still shows but the person shows as offline.
 
-CLUB: Harmonia
-TITLE: Harmonia
+CLUB: IVY
+TITLE: IVY
 SUBTITLE: The Escort Discovery Experience
 TAGLINE: Your desires. Your needs. Your perfect match.
 

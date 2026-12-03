@@ -1,10 +1,10 @@
 <!doctype html>
-<!-- © 2026 Harmonia. All rights reserved. -->
+<!-- © 2026 IVY. All rights reserved. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harmonia</title>
+<title>IVY</title>
 <!-- Performer finder screen. Everything about the performers comes from performers.txt.
      The finder HUD script drives it through the address after "#":
      u=the HUD's web address (Close, Request Booking, Profile, Website and Notecard clicks are sent there),
@@ -21,6 +21,10 @@
   #head { position: absolute; left: 0; right: 0; top: 11px; z-index: 3; text-align: center; pointer-events: none; }
   #head .crest { font-size: 32px; height: 38px; }
   #club { font-size: 32px; display: inline-block; line-height: 1.1; }
+  /* with the IVY logo in place of the club name, the crest grows to fit it */
+  #head.logo-mode { top: 3px; }
+  #head.logo-mode .crest { height: auto; }
+  #head.logo-mode #club .logo { height: 1.45em; }
   #subtitle { display: inline-block; padding: 0 18px; font-style: italic; font-weight: 700; font-size: 16px; line-height: 21px; }
 
   .small { height: 32px; padding: 0 12px; font-size: 13px; letter-spacing: 1px; }
@@ -215,7 +219,8 @@ function readRoster(text) {
   people.forEach(p => { p.tags = [...p.kinks, ...p.interests, ...p.vibes]; if (!p.full.length && p.photo) p.full = [p.photo]; });
   GROUPS.forEach(([key]) => choices[key] = list(info[key.toUpperCase()]));
   club = info.CLUB || 'club';
-  fitText($('club'), info.TITLE || CLUB_DEFAULT, 340, 32);
+  clubTitle($('club'), info.TITLE, 340, 32);
+  $('head').classList.toggle('logo-mode', $('club').classList.contains('has-logo'));
   document.title = info.TITLE || CLUB_DEFAULT;
   $('subtitle').textContent = info.SUBTITLE || '';
   $('tagline').textContent = info.TAGLINE || '';
