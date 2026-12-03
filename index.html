@@ -1,10 +1,10 @@
 <!doctype html>
-<!-- © 2026 Harmonia. All rights reserved. -->
+<!-- © 2026 IVY. All rights reserved. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harmonia</title>
+<title>IVY</title>
 <!-- Landing page for the plain web address, so it doesn't show a 404. Links to each screen's demo. -->
 <link rel="stylesheet" href="theme.css">
 <style>
@@ -21,7 +21,7 @@
   <div class="menu">
     <div class="crest"><span id="ll"></span><div class="title" id="club"></div><span id="lr"></span></div>
     <div class="subtitle">Your screens are online</div>
-    <div class="links"><a class="cta" href="board.html">Leaderboard</a><a class="hud-btn" href="dancer.html">Dancer Control</a></div>
+    <div class="links"><a class="cta" href="board.html">Leaderboard</a><a class="hud-btn" href="dancer.html">Performer Control</a></div>
     <div class="note">Each one plays a demo. Use this page's address as WEB_URL.</div>
   </div>
 </div>
@@ -31,7 +31,7 @@
   scenery($('stage'));
   $('ll').innerHTML = LAUREL(false);
   $('lr').innerHTML = LAUREL(true);
-  fitText($('club'), CLUB_DEFAULT, 700, 64);
+  clubTitle($('club'), '', 700, 64);
 </script>
 </body>
 </html>

@@ -1,16 +1,16 @@
-// © 2026 Harmonia. All rights reserved.
+// © 2026 IVY. All rights reserved.
 // Shared pieces for every screen: the club name, god symbols, scenery, reading the
 // address, scaling, and the effects (sparks, coins, petals, bubbles, lightning).
 // Symbol order matches the controller's reels:
 // 0 Athena, 1 Artemis, 2 Dionysus, 3 Aphrodite, 4 Poseidon, 5 Zeus (jackpot).
 
-const CLUB_DEFAULT = 'Harmonia';
+const CLUB_DEFAULT = 'IVY';
 const GODS = [
   { name: 'Athena', color: '#c9d4ff' },
   { name: 'Artemis', color: '#c3b4ff' },
   { name: 'Dionysus', color: '#c77dff' },
   { name: 'Aphrodite', color: '#ff7ad1' },
-  { name: 'Poseidon', color: '#00e5ff' },
+  { name: 'Poseidon', color: '#4bc6df' },
   { name: 'Zeus', color: '#ffe27a' }
 ];
 // Outcome names sent by the controller, as shown to people
@@ -28,16 +28,16 @@ const OUTCOMES = { JACKPOT: 'Zeus', POSEIDON: 'Poseidon', APHRODITE: 'Aphrodite'
   }
   document.body.insertAdjacentHTML('afterbegin', `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="gLaurel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3e0b5"/><stop offset="1" stop-color="#d9b573"/></linearGradient>
-  <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dffc0"/><stop offset="1" stop-color="#1f8a6a"/></linearGradient>
+  <linearGradient id="gLaurel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f5d49a"/><stop offset="1" stop-color="#e0a64d"/></linearGradient>
+  <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc25a"/><stop offset="1" stop-color="#61832b"/></linearGradient>
   <symbol id="laurel" viewBox="0 0 60 100">
-    <path d="M46 96Q-8 58 34 8" fill="none" stroke="#d9b573" stroke-width="2" stroke-linecap="round"/>
+    <path d="M46 96Q-8 58 34 8" fill="none" stroke="#e0a64d" stroke-width="2" stroke-linecap="round"/>
     ${laurel}
   </symbol>
 </defs></svg>`);
 })();
 
-// The god's tile from the Harmonia slot icon artwork. It's 1em tall, so font-size sets its size.
+// The god's tile from the IVY slot icon artwork. It's 1em tall, so font-size sets its size.
 const godPic = i => `gods/${GODS[i].name.toLowerCase()}.png${location.search}`;
 const sym = i => GODS[i] ? `<img class="god" src="${godPic(i)}" alt="${GODS[i].name}">` : '';
 const $ = id => document.getElementById(id);
@@ -53,7 +53,7 @@ const RHYTHMS = {
   party: { label: 'Party beat', ms: 235, steps: '16;4;12;4;18;4;12;4;16;4;12;4;18;4;12;4;18;6;14;6;20;6;14;6;18;6;14;6;20;6;14;6;18;6;14;6;20;6;14;6;18;6;14;6;20;6;14;6;20;20' },
   climb: { label: 'Disciplined climb', ms: 500, steps: '6;6;6;8;8;8;10;10;10;12;12;12;14;14;14;16;16;16;18;18;18;18;18;18' },
   arrows: { label: 'Volley of arrows', ms: 150, steps: '20;3;20;3;20;3;3;3;3;20;3;20;3;20;3;3;3;3;20;3;20;3;20;3;3;3;3;20;3;20;3;20;3;3;3;3;20;3;20;3;20;3;3;3;3;20;20;20;3;3' },
-  olympus: { label: 'Harmonia Unlocked', ms: 600, steps: '12;14;16;18;20;20;14;16;18;20;20;20;14;18;20;20;20;20;16;20;20;20;20;20;20;8;20;8;20;8;20;20;20;20;20;20;12;20;12;20;12;20;20;20;20;20;20;20;20;20' },
+  olympus: { label: 'IVY Unlocked', ms: 600, steps: '12;14;16;18;20;20;14;16;18;20;20;20;14;18;20;20;20;20;16;20;20;20;20;20;20;8;20;8;20;8;20;20;20;20;20;20;12;20;12;20;12;20;20;20;20;20;20;20;20;20' },
   tease: { label: 'Tease', ms: 300, steps: '3;6;3;7;4;7;4;8;5;8;5;9;5;9;6;9;6;10;6;10;7;10;7;11;7;11;8' }
 };
 Object.values(RHYTHMS).forEach(r => r.steps = r.steps.split(';').map(Number));
@@ -66,6 +66,22 @@ function readHash() {
   const o = {};
   location.hash.slice(1).split('&').forEach(kv => { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = kv.slice(i + 1); });
   return o;
+}
+
+// The club title: the official IVY logo when the club name is IVY (or not set),
+// otherwise the name as glowing text. The logo is only ever scaled, never redrawn.
+function clubTitle(el, text, maxW, px) {
+  const t = String(text || '').trim();
+  if (!t || t.toUpperCase() === CLUB_DEFAULT.toUpperCase()) {
+    el.classList.add('has-logo');
+    const crest = el.closest('#crest'); if (crest) crest.classList.add('logo-mode');
+    el.style.fontSize = px + 'px';
+    el.innerHTML = `<img class="logo" src="ivy-logo.png${location.search}" alt="IVY">`;
+    return;
+  }
+  el.classList.remove('has-logo');
+  const crest = el.closest('#crest'); if (crest) crest.classList.remove('logo-mode');
+  fitText(el, t, maxW, px);
 }
 
 // Shrinks a glowing title until it fits (clipping would cut its glow off square)
@@ -105,12 +121,12 @@ function vineSvg(h, seed) {
     const x = W / 2 + Math.sin(ph) * amp, inFront = Math.cos(ph) > 0;
     const rot = (i % 2 ? 40 : -140) + Math.sin(ph) * 30, s = 0.8 + (i % 3) * .15;
     leaves += `<path transform="translate(${x.toFixed(1)} ${y}) rotate(${rot.toFixed(0)}) scale(${s})" d="M0 0C4 -6 13 -8 16 -2C18 3 13 8 6 7C10 2 5 -1 0 0Z"
-      fill="${inFront ? 'url(#gLeaf)' : '#0f4a3a'}" stroke="#0a3328" stroke-width="1" opacity="${inFront ? 1 : .6}"/>`;
+      fill="${inFront ? 'url(#gLeaf)' : '#2c4416'}" stroke="#1f3010" stroke-width="1" opacity="${inFront ? 1 : .6}"/>`;
   }
   return `<svg class="vine" width="${W}" height="${h + 10}" viewBox="0 0 ${W} ${h + 10}">
-    <path d="${back}" stroke="#13503e" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+    <path d="${back}" stroke="#34501a" stroke-width="3" stroke-linecap="round" opacity=".6"/>
     ${leaves}
-    <path d="${front}" stroke="#3fae7a" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+    <path d="${front}" stroke="#7a9e3a" stroke-width="3.2" stroke-linecap="round"/></svg>`;
 }
 
 // The two laurels around a title
@@ -171,7 +187,7 @@ function Fx(canvas) {
       else if (p.kind === 'confetti') { cx.fillRect(-p.r, -p.r * .35, p.r * 2, p.r * .7 * Math.abs(Math.cos(p.a * 2)) + 1); }
       else if (p.kind === 'grape') { cx.fillStyle = '#7a1fd0'; cx.beginPath(); cx.arc(0, 0, p.r, 0, 7); cx.fill(); cx.fillStyle = '#e9c2ff'; cx.beginPath(); cx.arc(-p.r * .35, -p.r * .35, p.r * .3, 0, 7); cx.fill(); }
       else if (p.kind === 'star') { cx.shadowColor = p.c; cx.shadowBlur = 14; star(p.r); }
-      else if (p.kind === 'bubble') { cx.strokeStyle = '#d8ffff'; cx.globalAlpha = .8; cx.lineWidth = 2; cx.beginPath(); cx.arc(0, 0, p.r, 0, 7); cx.stroke(); }
+      else if (p.kind === 'bubble') { cx.strokeStyle = '#d6f3fa'; cx.globalAlpha = .8; cx.lineWidth = 2; cx.beginPath(); cx.arc(0, 0, p.r, 0, 7); cx.stroke(); }
       else { cx.shadowColor = p.c; cx.shadowBlur = 12; cx.beginPath(); cx.arc(0, 0, p.r * .55, 0, 7); cx.fill(); }
       cx.restore();
     }
@@ -271,7 +287,7 @@ const Sound = (() => {
 })();
 
 // Every outcome gets a show. sub: line under the god's name (default: the god's epithet). sound: play sounds.
-const EPITHETS = { JACKPOT: 'JACKPOT', POSEIDON: 'Lord of the seas', APHRODITE: 'Goddess of love', DIONYSUS: 'Let the wine flow',
+const EPITHETS = { JACKPOT: 'King of the gods', POSEIDON: 'Lord of the seas', APHRODITE: 'Goddess of love', DIONYSUS: 'Let the wine flow',
                    ATHENA: 'Wisdom smiles on you', ARTEMIS: 'Blessed by moonlight' };
 function celebrate(stage, fx, outcome, godtext, tide, sub, sound) {
   const S = sound ? Sound : null;
@@ -295,22 +311,22 @@ function celebrate(stage, fx, outcome, godtext, tide, sub, sound) {
       break;
     case 'POSEIDON':
       replay(tide, 'show', 4300); replay(stage, 'sway', 3700);
-      fx.burst(180, ['bubble'], ['#d8ffff'], 'bottom');
-      later(1300, () => fx.burst(120, ['bubble', 'spark'], ['#d8ffff', '#00e5ff'], 'bottom'));
+      fx.burst(180, ['bubble'], ['#d6f3fa'], 'bottom');
+      later(1300, () => fx.burst(120, ['bubble', 'spark'], ['#d6f3fa', '#4bc6df'], 'bottom'));
       if (S) { S.wave(); S.harp([196, 247, 294, 392, 494, 587, 784, 988], .8); }
       show('poseidon', 'POSEIDON', 4200);
       break;
     case 'APHRODITE':
-      wash('#ff2ee6', 2800);
+      wash('#e64ca8', 2800);
       fx.burst(240, ['petal', 'heart', 'petal'], ['#ff7ad1', '#ff2f6e', '#ffd1ec', '#ffffff'], 'top');
-      fx.burst(90, ['heart', 'spark'], ['#ff2ee6', '#ffffff', '#ff2f6e'], 'center');
+      fx.burst(90, ['heart', 'spark'], ['#e64ca8', '#ffffff', '#ff2f6e'], 'center');
       if (S) { S.harp([523, 659, 784, 1047, 1319, 1568, 2093]); later(900, () => S.harp([784, 1047, 1319, 1568])); }
       show('aphrodite', 'APHRODITE', 3800);
       break;
     case 'DIONYSUS':
       replay(stage, 'bounce', 1200); wash('#b14dff', 2000);
-      fx.burst(200, ['confetti', 'grape', 'confetti'], ['#c77dff', '#5be3a0', '#ff2ee6', '#ffe27a', '#00e5ff'], 'center');
-      later(500, () => fx.burst(160, ['confetti', 'grape'], ['#c77dff', '#5be3a0', '#ffe27a'], 'top'));
+      fx.burst(200, ['confetti', 'grape', 'confetti'], ['#c77dff', '#8fb850', '#e64ca8', '#ffe27a', '#4bc6df'], 'center');
+      later(500, () => fx.burst(160, ['confetti', 'grape'], ['#c77dff', '#8fb850', '#ffe27a'], 'top'));
       if (S) S.party();
       show('dionysus', 'DIONYSUS', 3800);
       break;
@@ -334,16 +350,16 @@ function celebrate(stage, fx, outcome, godtext, tide, sub, sound) {
       // a tip goal reached: every god's effect at once
       replay(stage, 'flash', 1600); replay(stage, 'quake', 1400); replay(tide, 'show', 4300); wash('#ffe27a', 2800);
       [0, 700, 1600, 2600, 3800, 5200].forEach(w => later(w, () => fx.lightning(4)));
-      fx.burst(160, ['bubble'], ['#d8ffff'], 'bottom');
+      fx.burst(160, ['bubble'], ['#d6f3fa'], 'bottom');
       fx.arrows(8);
-      later(500, () => fx.burst(300, ['coin', 'star', 'petal', 'heart', 'confetti'], ['#ffe27a', '#ffffff', '#ff7ad1', '#ff2f6e', '#00e5ff'], 'top'));
-      later(2500, () => fx.burst(260, ['confetti', 'coin', 'heart', 'star'], ['#c77dff', '#ffe27a', '#ff2ee6', '#ffffff'], 'center'));
-      later(5000, () => fx.burst(300, ['coin', 'star', 'petal', 'confetti'], ['#ffe27a', '#ffffff', '#ff7ad1', '#00e5ff'], 'top'));
+      later(500, () => fx.burst(300, ['coin', 'star', 'petal', 'heart', 'confetti'], ['#ffe27a', '#ffffff', '#ff7ad1', '#ff2f6e', '#4bc6df'], 'top'));
+      later(2500, () => fx.burst(260, ['confetti', 'coin', 'heart', 'star'], ['#c77dff', '#ffe27a', '#e64ca8', '#ffffff'], 'center'));
+      later(5000, () => fx.burst(300, ['coin', 'star', 'petal', 'confetti'], ['#ffe27a', '#ffffff', '#ff7ad1', '#4bc6df'], 'top'));
       if (S) { S.thunder(); later(900, () => S.fanfare()); later(2400, () => S.harp([523, 659, 784, 1047, 1319, 1568, 2093])); later(3600, () => S.fanfare()); later(5200, () => S.thunder()); }
-      show('unlock', 'HARMONIA UNLOCKED', 8800);
+      show('unlock', 'IVY UNLOCKED', 8800);
       break;
     case 'PAIR':
-      fx.burst(110, ['star', 'spark'], ['#ffe27a', '#ffffff', '#ff2ee6', '#00e5ff'], 'center');
+      fx.burst(110, ['star', 'spark'], ['#ffe27a', '#ffffff', '#e64ca8', '#4bc6df'], 'center');
       wash('#ffe27a', 1400);
       if (S) S.sparkle();
       break;

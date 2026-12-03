@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- © 2026 Harmonia. All rights reserved. -->
+<!-- © 2026 IVY. All rights reserved. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -34,17 +34,17 @@
   #pbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--neon-pink), var(--gold-light)); transition: width .8s; }
   #last { left: 34px; top: 266px; width: 470px; height: 220px; text-align: center; }
   .mini { display: flex; justify-content: center; gap: 12px; margin: 6px 0 10px; }
-  .mini div { width: 92px; height: 105px; font-size: 105px; }
+  .mini div { width: 105px; height: 105px; font-size: 105px; }
   .mini div.blank { border-radius: 10px; box-shadow: 0 0 0 2px var(--gold); }
-  #llabel { font-family: var(--title-font); font-weight: 700; font-size: 18px; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 8px #d9b57388; }
+  #llabel { font-family: var(--title-font); font-weight: 700; font-size: 18px; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 8px #e0a64d88; }
 
   #toy { left: 520px; right: 34px; top: 90px; height: 396px; text-align: center; }
   #meter { display: flex; gap: 5px; align-items: flex-end; height: 196px; margin: 12px 0 12px; }
   #meter div { flex: 1; border-radius: 5px 5px 2px 2px; background: #ffffff12; transition: background .3s, box-shadow .3s; }
-  #meter div.on { background: linear-gradient(180deg, var(--neon-cyan), var(--neon-violet) 50%, var(--neon-pink)); box-shadow: 0 0 12px #ff2ee688; animation: throb .14s infinite alternate; }
+  #meter div.on { background: linear-gradient(180deg, var(--neon-cyan), var(--neon-violet) 50%, var(--neon-pink)); box-shadow: 0 0 12px #e64ca888; animation: throb .14s infinite alternate; }
   #meter div.capped { background: #ffffff05; outline: 1px dashed #ffffff22; }
   @keyframes throb { to { transform: translateY(-3px); } }
-  #toynow { font-family: var(--title-font); font-weight: 700; font-size: 25px; line-height: 1.2; color: var(--gold-light); text-shadow: 0 0 10px #d9b57388; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #toynow { font-family: var(--title-font); font-weight: 700; font-size: 25px; line-height: 1.2; color: var(--gold-light); text-shadow: 0 0 10px #e0a64d88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #toynow.idle { color: var(--dim); text-shadow: none; }
   #timebar { margin-top: 8px; height: 10px; border-radius: 5px; background: #ffffff14; overflow: hidden; }
   #timefill { height: 100%; width: 0; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink)); box-shadow: 0 0 10px var(--neon-pink); }
@@ -54,7 +54,7 @@
 </head>
 <body>
 <div class="stage" id="stage">
-  <header><div class="plaque" id="toymax"></div><div id="crest"><div class="crest"><span id="ll"></span><div class="title" id="club"></div><span id="lr"></span></div><div class="subtitle">Dancer Control</div></div><div class="plaque live" id="status"><i></i><span>LIVE</span></div></header>
+  <header><div class="plaque" id="toymax"></div><div id="crest"><div class="crest"><span id="ll"></span><div class="title" id="club"></div><span id="lr"></span></div><div class="subtitle">Performer Control</div></div><div class="plaque live" id="status"><i></i><span>LIVE</span></div></header>
   <div class="temple card" id="player"><h2 class="heading">Now Spinning</h2><div id="pname"></div><div id="pturn"></div><div id="pgoal"></div><div id="pbar"><i></i></div></div>
   <div class="temple card" id="last"><h2 class="heading">Last Spin</h2><div class="mini" id="lreels"></div><div id="llabel"></div></div>
   <div class="temple card" id="toy"><h2 class="heading">Your Toy</h2><div id="meter"></div>
@@ -79,7 +79,7 @@ bars.forEach((b, i) => b.style.height = (30 + i * 3.5) + '%');
 function render() {
   if (!st) return;
   const live = st.s !== 'paused';
-  fitText($('club'), st.t || CLUB_DEFAULT, 340, 32);
+  clubTitle($('club'), st.t, 340, 32);
   $('status').className = 'plaque ' + (live ? 'live' : 'paused');
   $('status').querySelector('span').textContent = live ? 'LIVE' : 'PAUSED';
   $('pname').textContent = st.pl || 'No spins yet';
