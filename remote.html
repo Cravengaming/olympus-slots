@@ -1,0 +1,311 @@
+<!doctype html>
+<!-- © 2026 IVY. All rights reserved. -->
+<!-- Remote session screen: shown on the temporary HUD a performer hands to a guest.
+     The HUD puts its own web address and the session's state after "#":
+       u  = the HUD's address (the page sends strength and pattern there)
+       p  = performer's name, s = seconds left, st = wait | live | paused | ended
+       mx = her max level (0-20), lv / pt = last strength and pattern, sp = what "Surprise me" picked,
+       msg = why it ended, n = update number
+     With nothing after "#" it plays a demo and sends nothing. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IVY Remote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #15121d;
+    font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; color: #F3C8DA;
+    -webkit-user-select: none; user-select: none; font-variant-numeric: lining-nums; }
+  /* Laid out at 420x840 and scaled to fill the web screen (512x1024 on the HUD) */
+  #hud { position: absolute; left: 0; top: 0; width: 420px; height: 840px; transform-origin: 0 0; padding: 8px; }
+  .frame { width: 100%; height: 100%; background: #E0A64D; padding: 1.5px;
+    clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px); }
+  .panel { position: relative; width: 100%; height: 100%; padding: 18px 22px 16px; display: flex; flex-direction: column; gap: 14px;
+    background: #2f2840 url(ivy-hud-sky.jpg) center / cover no-repeat;
+    clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 17px, 100% calc(100% - 17px), calc(100% - 17px) 100%, 17px 100%, 0 calc(100% - 17px), 0 17px); }
+  .hairline { position: absolute; inset: 7px; border: 1px solid rgba(224,166,77,.3); pointer-events: none; }
+  .cinzel { font-family: 'Cinzel', Georgia, serif; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; }
+  .title { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .title img { height: 46px; width: auto; }
+  .kicker { font-size: 14px; letter-spacing: 3px; color: #E0A64D; margin-top: 4px; }
+  .with { font-size: 21px; font-style: italic; color: #F3C8DA; }
+  .divider { display: flex; align-items: center; gap: 5px; width: 210px; margin-top: 8px; }
+  .divider i { flex: 1; height: 1px; background: #E0A64D; }
+  .divider b { width: 4px; height: 4px; transform: rotate(45deg); background: #E0A64D; }
+  .divider b.big { width: 7px; height: 7px; }
+  .icon { width: 36px; height: 36px; border: 1px solid rgba(224,166,77,.45); border-radius: 3px; background: rgba(27,21,37,.7);
+    color: #F3C8DA; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+  .icon.armed { background: linear-gradient(180deg, #ee62b6, #d73f99); border-color: #f58bc8; color: #241d30; }
+  .box { background: rgba(27,21,37,.78); border: 1px solid rgba(224,166,77,.75); border-radius: 6px;
+    box-shadow: inset 0 0 0 3px rgba(27,21,37,.78), inset 0 0 0 4px rgba(224,166,77,.32), 0 3px 10px rgba(0,0,0,.3); }
+  .status { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-size: 18px; min-height: 44px; }
+  .status .dot { width: 8px; height: 8px; border-radius: 50%; background: #4BC6DF; display: inline-block; margin-right: 8px; box-shadow: 0 0 8px #4BC6DF; }
+  .status.paused .dot, .status.wait .dot { background: #E0A64D; box-shadow: none; }
+  .status .time { font-size: 17px; color: #E0A64D; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .label { font-size: 15px; letter-spacing: 2px; color: #E8CFE2; }
+  .level { font-size: 18px; color: #E0A64D; letter-spacing: 1px; }
+  #pad { position: relative; height: 230px; background: rgba(22,17,30,.88); border: 1px solid rgba(224,166,77,.25); border-radius: 3px;
+    box-shadow: inset 0 2px 12px rgba(0,0,0,.5); overflow: hidden; cursor: ns-resize; touch-action: none; }
+  #pad.off { opacity: .45; cursor: default; }
+  .grid { position: absolute; left: 0; right: 0; border-top: 1px dashed #433A4F; }
+  .zone { position: absolute; left: 8px; font-size: 18px; color: #E8CFE2; pointer-events: none; }
+  #limit { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; display: none;
+    background: repeating-linear-gradient(135deg, rgba(224,166,77,.10) 0 6px, rgba(0,0,0,0) 6px 12px); border-bottom: 1px solid rgba(224,166,77,.6); }
+  #limit span { position: absolute; right: 8px; bottom: 3px; font-size: 15px; color: #E0A64D; }
+  #trace { position: absolute; inset: 0; filter: drop-shadow(0 0 3px rgba(75,198,223,.7)); pointer-events: none; }
+  #dot { position: absolute; right: 22px; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; pointer-events: none;
+    background: #4BC6DF; box-shadow: 0 0 14px #4BC6DF; }
+  #dot.hot { background: #E64CA8; box-shadow: 0 0 14px #E64CA8; }
+  .hint { font-size: 18px; color: #E8CFE2; text-align: center; line-height: 1.25; }
+  .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .chip { height: 46px; font-family: 'Cinzel', Georgia, serif; font-size: 15px; letter-spacing: .3px; border-radius: 3px; cursor: pointer;
+    background: rgba(27,21,37,.78); color: #4BC6DF; border: 1px solid rgba(75,198,223,.4); }
+  .chip.on { background: linear-gradient(180deg, #6fd6ea, #3fb6cf); color: #1f1a2b; border: 1px solid #8fe3f2; font-weight: 700;
+    box-shadow: 0 0 10px rgba(75,198,223,.35), inset 0 1px 0 rgba(255,255,255,.35); }
+  #stop { height: 54px; border: 1px solid #f58bc8; border-radius: 3px; background: linear-gradient(180deg, #ee62b6, #d73f99); cursor: pointer;
+    box-shadow: 0 4px 16px rgba(230,76,168,.3), inset 0 1px 0 rgba(255,255,255,.25); color: #241d30;
+    font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 18px; letter-spacing: 2px; }
+  footer { margin-top: auto; text-align: center; font-size: 18px; font-style: italic; color: #D7B0CF; }
+  #ended { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 30px; background: rgba(21,18,29,.82); }
+  #ended .box { padding: 26px 22px; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+  #ended h2 { margin: 0; font-family: 'Cinzel', Georgia, serif; font-size: 22px; letter-spacing: 3px; color: #E0A64D; font-weight: 700; }
+  #ended p { margin: 0; font-size: 20px; }
+</style>
+</head>
+<body>
+<div id="hud">
+<div class="frame">
+<div class="panel">
+  <div class="hairline"></div>
+  <header>
+    <div style="width: 36px"></div>
+    <div class="title">
+      <img src="ivy-logo.png" alt="IVY">
+      <div class="kicker cinzel">REMOTE SESSION</div>
+      <div class="with" id="with">with her</div>
+      <div class="divider"><b></b><i></i><b class="big"></b><i></i><b></b></div>
+    </div>
+    <button class="icon" id="close" aria-label="End the session">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+    </button>
+  </header>
+
+  <div class="box status wait" id="status"><div><span class="dot"></span><span id="statusText">Connecting…</span></div><div class="time cinzel" id="time"></div></div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div class="row"><div class="label cinzel">STRENGTH</div><div class="level cinzel" id="levelLabel">OFF</div></div>
+    <div id="pad">
+      <div class="grid" style="top: 25%"></div><div class="grid" style="top: 50%"></div><div class="grid" style="top: 75%"></div>
+      <div class="zone" style="top: 6px; color: #E64CA8">Ultra</div>
+      <div class="zone" style="top: calc(25% + 4px)">High</div>
+      <div class="zone" style="top: calc(50% + 4px)">Medium</div>
+      <div class="zone" style="top: calc(75% + 4px)">Low</div>
+      <div id="limit"><span id="limitText">Her limit</span></div>
+      <svg id="trace" width="100%" height="100%" viewBox="0 0 374 230" preserveAspectRatio="none" aria-hidden="true">
+        <polyline id="line" points="" fill="none" stroke="#4BC6DF" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+      <div id="dot"></div>
+    </div>
+    <div class="hint" id="hint">Hold the left mouse button on the pad and drag up for stronger, down for softer. Let go and it holds.</div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div class="label cinzel">PATTERN</div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <button id="stop">STOP</button>
+  </div>
+
+  <footer>Your desires. Your needs. Your perfect match.</footer>
+
+  <div id="ended"><div class="box"><h2>SESSION ENDED</h2><p id="endedText">Thank you for playing.</p></div></div>
+</div>
+</div>
+</div>
+
+<script>
+(function () {
+  const PATTERNS = [['manual', 'Manual'], ['pulse', 'Pulse'], ['wave', 'Wave'], ['fireworks', 'Fireworks'], ['earthquake', 'Earthquake'], ['surprise', 'Surprise me']];
+  const NAMES = { thunder: 'Thunder', tide: 'Tide', heart: 'Heartbeat', party: 'Party', climb: 'Climb', arrows: 'Arrows', tease: 'Tease',
+    pulse: 'Pulse', wave: 'Wave', fireworks: 'Fireworks', earthquake: 'Earthquake' };
+  const $ = (id) => document.getElementById(id);
+
+  // Fill the web screen whatever size it is
+  function fit() {
+    const s = Math.min(window.innerWidth / 420, window.innerHeight / 840);
+    $('hud').style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  const st = { url: '', name: 'her', left: 300, state: 'live', max: 20, level: 8, pattern: 'manual', surprise: '', demo: true };
+  let endAt = Date.now() + st.left * 1000;
+  let lastHash = '';
+
+  function readHash() {
+    const h = location.hash.slice(1);
+    if (!h || h === lastHash) return;
+    lastHash = h;
+    const q = {};
+    h.split('&').forEach((kv) => { const i = kv.indexOf('='); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
+    const first = st.demo;
+    st.demo = false;
+    if (q.u) st.url = q.u;
+    if (q.p) st.name = q.p;
+    if (q.st) st.state = q.st;
+    if (q.mx !== undefined) st.max = Math.max(0, Math.min(20, parseInt(q.mx, 10) || 0));
+    if (q.sp !== undefined) st.surprise = q.sp;
+    if (q.s !== undefined) { st.left = parseInt(q.s, 10) || 0; endAt = Date.now() + st.left * 1000; }
+    // Only taken from the address when the page first opens (e.g. reloaded mid-session)
+    if (first) {
+      if (q.lv !== undefined) st.level = Math.max(0, Math.min(20, parseInt(q.lv, 10) || 0));
+      if (q.pt) st.pattern = q.pt;
+    }
+    if (st.state === 'ended') { $('endedText').textContent = q.msg || 'Thank you for playing.'; $('ended').style.display = 'flex'; }
+    render();
+  }
+
+  // Strength and pattern go to the HUD's address. The answer can't be read from here, and isn't needed.
+  let sendTimer = 0, lastSent = '', seq = 0;
+  function send(extra) {
+    if (st.demo || !st.url) return;
+    const body = extra || ('lv=' + st.level + '&pt=' + st.pattern);
+    if (!extra && body === lastSent) return;
+    if (!extra) lastSent = body;
+    fetch(st.url + '?' + body + '&q=' + (++seq), { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+  }
+  function sendSoon() {
+    if (sendTimer) return;
+    sendTimer = setTimeout(() => { sendTimer = 0; send(); }, 250);
+  }
+
+  const live = () => st.demo || st.state === 'live';
+
+  // The drag pad: hold the left mouse button, drag, let go and the strength stays
+  const pad = $('pad');
+  let dragging = false;
+  function levelAt(y) {
+    const r = pad.getBoundingClientRect();
+    const f = 1 - (y - r.top - 6) / (r.height - 12);
+    return Math.max(0, Math.min(20, Math.round(f * 20)));
+  }
+  function setLevel(v) {
+    if (v === st.level) return;
+    st.level = v;
+    render();
+    sendSoon();
+  }
+  pad.addEventListener('pointerdown', (e) => {
+    if (!live()) return;
+    dragging = true;
+    try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+    setLevel(levelAt(e.clientY));
+    e.preventDefault();
+  });
+  pad.addEventListener('pointermove', (e) => { if (dragging) setLevel(levelAt(e.clientY)); });
+  const release = () => { dragging = false; };
+  pad.addEventListener('pointerup', release);
+  pad.addEventListener('pointercancel', release);
+  pad.addEventListener('lostpointercapture', release);
+
+  // Pattern buttons
+  const chips = $('chips');
+  PATTERNS.forEach(([id, label]) => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = label;
+    b.dataset.id = id;
+    b.addEventListener('click', () => {
+      if (!live()) return;
+      st.pattern = id;
+      if (st.level === 0) st.level = 10;   // a pattern at strength 0 would do nothing
+      render();
+      send();
+    });
+    chips.appendChild(b);
+  });
+
+  $('stop').addEventListener('click', () => { st.level = 0; render(); send(); });
+
+  // Ending early takes two clicks, so a stray click can't end a paid session
+  let armed = 0;
+  $('close').addEventListener('click', () => {
+    if (st.demo) return;
+    if (armed) { clearTimeout(armed); armed = 0; send('end=1'); $('statusText').textContent = 'Ending…'; return; }
+    $('close').classList.add('armed');
+    $('statusText').textContent = 'Click ✕ again to end the session';
+    armed = setTimeout(() => { armed = 0; $('close').classList.remove('armed'); render(); }, 3000);
+  });
+
+  function cap() { return Math.min(st.level, st.max); }
+
+  function render() {
+    const lv = st.level;
+    const name = lv === 0 ? 'OFF' : lv <= 5 ? 'LOW' : lv <= 10 ? 'MEDIUM' : lv <= 15 ? 'HIGH' : 'ULTRA';
+    let label = name + (lv ? ' · ' + lv + '/20' : '');
+    if (lv > st.max) label = 'HER LIMIT · ' + st.max + '/20';
+    $('levelLabel').textContent = label;
+    $('with').textContent = 'with ' + st.name;
+    $('dot').className = lv > 15 ? 'hot' : '';
+    $('dot').style.top = (yOf(lv) / 230 * 100).toFixed(1) + '%';
+    const lim = $('limit');
+    if (st.max < 20) {
+      lim.style.display = 'block';
+      lim.style.height = (yOf(st.max) / 230 * 100).toFixed(1) + '%';
+      $('limitText').textContent = st.name + "'s limit";
+    } else lim.style.display = 'none';
+    pad.className = live() ? '' : 'off';
+    [...chips.children].forEach((b) => {
+      b.className = 'chip' + (b.dataset.id === st.pattern ? ' on' : '');
+      if (b.dataset.id === 'surprise') b.textContent = st.pattern === 'surprise' && NAMES[st.surprise] ? 'Surprise: ' + NAMES[st.surprise] : 'Surprise me';
+    });
+    if (armed) return;
+    $('close').classList.remove('armed');
+    const s = $('status');
+    s.className = 'box status ' + (st.state === 'live' || st.demo ? '' : st.state === 'paused' ? 'paused' : 'wait');
+    $('statusText').textContent = st.demo ? 'Preview' : st.state === 'paused' ? st.name + ' paused the session'
+      : st.state === 'wait' ? 'Connecting to ' + st.name + "'s toy…" : st.state === 'ended' ? 'Session ended' : st.name + "'s toy is live";
+    $('hint').textContent = st.state === 'paused' ? 'Your time is on hold until ' + st.name + ' resumes.'
+      : 'Hold the left mouse button on the pad and drag up for stronger, down for softer. Let go and it holds. ' + st.name + "'s limits always apply.";
+  }
+
+  // The line on the pad: what the toy is doing, shown over the last few seconds
+  const W = 374, H = 230, history = [];
+  const t0 = Date.now();
+  function yOf(v) { return (H - 6) - (v / 20) * (H - 12); }
+  function shape(p, t, prev) {
+    if (p === 'pulse') return Math.floor(t / 450) % 2 ? 1 : 0.25;
+    if (p === 'wave') return 0.55 + 0.45 * Math.sin(t / 550);
+    if (p === 'fireworks') return Math.random() < 0.12 ? 1 : Math.max(0.15, prev - 0.1);
+    if (p === 'earthquake') return 0.65 + Math.random() * 0.35;
+    return 1;
+  }
+  let prevF = 1;
+  setInterval(() => {
+    const t = Date.now() - t0;
+    let p = st.pattern;
+    if (p === 'surprise') p = ['pulse', 'wave', 'fireworks', 'earthquake'][Math.floor(t / 4000) % 4];
+    prevF = shape(p, t, prevF);
+    const on = live() ? cap() * prevF : 0;
+    history.push(on);
+    if (history.length > 60) history.shift();
+    $('line').setAttribute('points', history.map((v, i) => ((W - 30) * (i + 60 - history.length) / 59).toFixed(1) + ',' + yOf(v).toFixed(1)).join(' '));
+    // the clock
+    if (!st.demo && st.state === 'live') {
+      const left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+      $('time').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left';
+    } else if (st.state === 'paused') $('time').textContent = Math.floor(st.left / 60) + ':' + String(st.left % 60).padStart(2, '0') + ' left';
+    else $('time').textContent = st.demo ? '5:00' : '';
+  }, 90);
+
+  window.addEventListener('hashchange', readHash);
+  readHash();
+  render();
+})();
+</script>
+</body>
+</html>
